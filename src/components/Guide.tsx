@@ -210,12 +210,52 @@ export default function Guide() {
     return visibleRects(GUARD, root).some((g) => hit(g, br, 6)) || visibleRects(SOFT, root).some((g) => hit(g, br, 0))
   }, [])
 
-  const figBlocked = useCallback(() => {
+  // Geometri pojok: figur selalu ditata di kanan-bawah oleh CSS lalu digeser dengan transform
+  // (transform tidak dihitung sebagai pergeseran tata letak / CLS).
+  const geo = useCallback(() => {
     const fig = figRef.current
-    if (!fig) return true
-    const fr = fig.getBoundingClientRect()
-    return visibleRects(GUARD, rootRef.current).some((g) => hit(g, fr)) || visibleRects(HARD_FIG, rootRef.current).some((g) => hit(g, fr, 2))
+    const vw = document.documentElement.clientWidth
+    const vh = window.innerHeight
+    const nav = document.querySelector('.bnav')
+    const nr = nav ? nav.getBoundingClientRect() : null
+    const head = document.querySelector('.site-header')
+    return {
+      vw,
+      mg: vw < 720 ? 10 : 18,
+      w: fig ? fig.offsetWidth : 72,
+      h: fig ? fig.offsetHeight : 100,
+      navTop: nr && nr.height ? nr.top : vh,
+      headBottom: head ? Math.max(0, head.getBoundingClientRect().bottom) : 0,
+    }
   }, [])
+  const rectAt = useCallback(
+    (a: Anchor): R => {
+      const g = geo()
+      const left = a[1] === 'r' ? g.vw - g.mg - g.w : g.mg
+      const top = a[0] === 'b' ? g.navTop - g.mg - g.h : g.headBottom + g.mg
+      return { left, right: left + g.w, top, bottom: top + g.h }
+    },
+    [geo],
+  )
+  const applyAnchor = useCallback(
+    (a: Anchor) => {
+      const root = rootRef.current
+      if (!root) return
+      const base = rectAt('br')
+      const t = rectAt(a)
+      root.style.setProperty('--gx', `${Math.round(t.left - base.left)}px`)
+      root.style.setProperty('--gy', `${Math.round(t.top - base.top)}px`)
+      root.dataset.anchor = a
+    },
+    [rectAt],
+  )
+  const figBlockedAt = useCallback(
+    (a: Anchor) => {
+      const fr = rectAt(a)
+      return visibleRects(GUARD, rootRef.current).some((g) => hit(g, fr)) || visibleRects(HARD_FIG, rootRef.current).some((g) => hit(g, fr, 2))
+    },
+    [rectAt],
+  )
 
   // Cari pojok + posisi gelembung yang tidak menutupi apa pun. Gelembung baru terlihat setelah lolos uji ini.
   // Posisi sekarang dicoba lebih dulu (supaya tidak bolak-balik), lalu hasilnya dicek ulang pada frame berikutnya.
@@ -229,8 +269,8 @@ export default function Guide() {
       const places: Place[] = curPlace === 'stack' ? ['stack', 'side'] : ['side', 'stack']
       const order = [cur, ...ANCHORS.filter((a) => a !== cur)]
       for (const a of order) {
-        root.dataset.anchor = a
-        if (a !== cur && figBlocked()) continue
+        if (a !== cur && figBlockedAt(a)) continue
+        applyAnchor(a)
         for (const p of places) {
           root.dataset.place = p
           if (!bubbleBlocked(node)) {
@@ -249,7 +289,7 @@ export default function Guide() {
           }
         }
       }
-      root.dataset.anchor = cur
+      applyAnchor(cur)
       if (userSaid.current) {
         // pengguna sendiri menyapa: tampilkan sebentar saja
         root.dataset.place = 'stack'
@@ -261,7 +301,7 @@ export default function Guide() {
       node.style.visibility = 'hidden'
       setBubble(false)
     },
-    [bubbleBlocked, figBlocked],
+    [bubbleBlocked, figBlockedAt, applyAnchor],
   )
 
   const bubbleNode = (node: HTMLDivElement | null) => {
@@ -283,20 +323,8 @@ export default function Guide() {
       const fig = figRef.current
       if (!fig) return
       const root = rootRef.current
-      const vw = document.documentElement.clientWidth
-      const vh = window.innerHeight
-      const mg = vw < 720 ? 10 : 18
-      const w = fig.offsetWidth
-      const h = fig.offsetHeight
-      const nav = document.querySelector('.bnav')
-      const navTop = nav && nav.getBoundingClientRect().height ? nav.getBoundingClientRect().top : vh
-      const head = document.querySelector('.site-header')
-      const headBottom = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0
-      const rect = (a: Anchor): R => {
-        const left = a[1] === 'r' ? vw - mg - w : mg
-        const top = a[0] === 'b' ? navTop - mg - h : headBottom + mg
-        return { left, right: left + w, top, bottom: top + h }
-      }
+      const R4 = { br: rectAt('br'), bl: rectAt('bl'), tr: rectAt('tr'), tl: rectAt('tl') }
+      const rect = (a: Anchor) => R4[a]
       const guards = visibleRects(GUARD, root)
       const soft = visibleRects(SOFT_FIG, root)
       const hard = visibleRects(HARD_FIG, root)
@@ -312,9 +340,9 @@ export default function Guide() {
       if (!next) next = ANCHORS.find(clean) ?? (['br', 'bl'] as Anchor[]).find(free) ?? (['tr', 'tl'] as Anchor[]).find(okTop) ?? null
       if (next) {
         setTucked(false)
-        if (next !== cur) {
+        if (next !== cur || root?.dataset.anchor !== next) {
           anchorRef.current = next
-          if (root) root.dataset.anchor = next
+          applyAnchor(next)
           setAnchor(next)
         }
       } else setTucked(true)
@@ -337,7 +365,7 @@ export default function Guide() {
       clearInterval(t)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [ready, enabled, pathname, placeBubble])
+  }, [ready, enabled, pathname, placeBubble, rectAt, applyAnchor])
 
   // Pindah halaman: kembali ke pojok kanan-bawah, tutup gelembung lama.
   useIsoLayoutEffect(() => {
@@ -347,6 +375,8 @@ export default function Guide() {
     setBubble(false)
     const root = rootRef.current
     if (root) {
+      root.style.setProperty('--gx', '0px')
+      root.style.setProperty('--gy', '0px')
       root.dataset.anchor = 'br'
       root.dataset.place = 'side'
     }

@@ -420,37 +420,34 @@ html.has-guide .site-footer { padding-bottom: 150px; }
 @keyframes guided { 0%, 100% { box-shadow: 0 0 0 0 rgba(13, 107, 94, 0); } 30% { box-shadow: 0 0 0 4px rgba(13, 107, 94, .35); } }
 
 /* ---------- Pemandu ---------- */
+/* Kotak .guide = kotak figur, selalu di kanan-bawah; pindah pojok lewat transform (--gx/--gy) supaya tidak menimbulkan CLS. */
 .guide {
-  position: fixed; z-index: 45; display: flex; align-items: flex-end; gap: 6px; pointer-events: none;
-  right: 10px; bottom: calc(var(--bnav-h) + 10px); transition: opacity .2s, visibility .2s;
+  position: fixed; z-index: 45; right: 10px; bottom: calc(var(--bnav-h) + 10px); width: 72px; height: 100px;
+  transform: translate(var(--gx, 0px), var(--gy, 0px)); pointer-events: none; transition: opacity .2s, visibility .2s;
 }
-.guide[data-anchor="bl"] { right: auto; left: 10px; flex-direction: row-reverse; }
-.guide[data-anchor="tr"] { bottom: auto; top: calc(var(--head-h) + 10px); align-items: flex-start; }
-.guide[data-anchor="tl"] { right: auto; left: 10px; bottom: auto; top: calc(var(--head-h) + 10px); align-items: flex-start; flex-direction: row-reverse; }
-.guide[data-place="stack"] { flex-direction: column; align-items: flex-end; }
-.guide[data-place="stack"][data-anchor$="l"] { align-items: flex-start; }
-.guide[data-place="stack"][data-anchor^="t"] { flex-direction: column-reverse; }
 .guide[data-tucked] { opacity: 0; visibility: hidden; }
 .guide > * { pointer-events: auto; }
-.guide-bubble-slot { max-width: min(250px, calc(100vw - 110px)); }
-.guide[data-place="stack"] .guide-bubble-slot { max-width: min(300px, calc(100vw - 24px)); }
+.guide-bubble-slot { position: absolute; width: max-content; max-width: min(250px, calc(100vw - 104px)); right: calc(100% + 6px); bottom: 12px; }
 .guide-bubble-slot:empty { pointer-events: none; }
+.guide[data-anchor$="l"] .guide-bubble-slot { right: auto; left: calc(100% + 6px); }
+.guide[data-anchor^="t"] .guide-bubble-slot { bottom: auto; top: 14px; }
+.guide[data-place="stack"] .guide-bubble-slot { max-width: min(300px, calc(100vw - 24px)); right: 0; left: auto; bottom: calc(100% + 10px); top: auto; }
+.guide[data-place="stack"][data-anchor$="l"] .guide-bubble-slot { right: auto; left: 0; }
+.guide[data-place="stack"][data-anchor^="t"] .guide-bubble-slot { bottom: auto; top: calc(100% + 10px); }
 .guide-bubble {
-  position: relative; margin-bottom: 12px; padding: 10px 12px; border-radius: 16px; background: #fff;
+  position: relative; padding: 10px 12px; border-radius: 16px; background: #fff;
   border: 1px solid var(--line-strong); box-shadow: 0 18px 40px -18px rgba(16, 32, 28, .5);
-  font-size: 13.5px; line-height: 1.42; color: var(--ink); transform-origin: 100% 100%;
+  font-size: 13.5px; line-height: 1.42; color: var(--ink);
 }
-.guide[data-anchor^="t"] .guide-bubble { margin-bottom: 0; margin-top: 14px; }
-.guide[data-place="stack"] .guide-bubble { margin: 0; }
 .guide-bubble p { margin: 0; }
-.guide-bubble::after { content: ""; position: absolute; width: 12px; height: 12px; background: #fff; border: solid var(--line-strong); border-width: 1px 1px 0 0; right: -7px; bottom: 34px; transform: rotate(45deg); }
+.guide-bubble::after { content: ""; position: absolute; width: 12px; height: 12px; background: #fff; border: solid var(--line-strong); border-width: 1px 1px 0 0; right: -7px; bottom: 22px; transform: rotate(45deg); }
 .guide[data-anchor$="l"] .guide-bubble::after { right: auto; left: -7px; transform: rotate(-135deg); }
 .guide[data-anchor^="t"] .guide-bubble::after { bottom: auto; top: 20px; }
 .guide[data-place="stack"] .guide-bubble::after { right: 30px; left: auto; bottom: -7px; top: auto; transform: rotate(135deg); }
 .guide[data-place="stack"][data-anchor$="l"] .guide-bubble::after { left: 30px; right: auto; }
 .guide[data-place="stack"][data-anchor^="t"] .guide-bubble::after { bottom: auto; top: -7px; transform: rotate(-45deg); }
 .guide-kicker { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 3px; }
-.guide-fig { position: relative; width: 72px; height: 100px; flex: none; }
+.guide-fig { position: absolute; inset: 0; }
 .guide-char { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 18px; }
 .guide-plate { position: absolute; left: 3px; right: 3px; bottom: 0; height: 70%; border-radius: 20px; background: linear-gradient(180deg, #e4f3ef, #cfe8e1); border: 1px solid #b4d8ce; }
 .guide-bob { position: absolute; inset: 0; animation: bob 4s ease-in-out infinite; }
@@ -460,7 +457,6 @@ html.has-guide .site-footer { padding-bottom: 150px; }
   background: #fff; border: 1px solid var(--line-strong); color: var(--muted); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .25);
 }
 .guide-close::before { content: ""; position: absolute; inset: -7px; }
-.guide[data-anchor$="l"] .guide-close { right: auto; left: -6px; }
 .guide-close:hover { color: var(--ink); }
 .guide-pill {
   position: fixed; right: 10px; bottom: calc(var(--bnav-h) + 10px); z-index: 45; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px 0 4px;
@@ -471,13 +467,11 @@ html.has-guide .site-footer { padding-bottom: 150px; }
 .confetti i { position: absolute; width: 8px; height: 8px; border-radius: 2px; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (min-width: 720px) {
-  .guide { right: 18px; bottom: calc(var(--bnav-h) + 18px); gap: 10px; }
-  .guide[data-anchor$="l"] { left: 18px; }
-  .guide[data-anchor^="t"] { top: calc(var(--head-h) + 18px); }
-  .guide-fig { width: 112px; height: 160px; }
-  .guide-bubble { margin-bottom: 72px; font-size: 15px; padding: 12px 14px; }
-  .guide[data-anchor^="t"] .guide-bubble { margin-top: 50px; }
-  .guide-bubble-slot { max-width: 320px; }
+  .guide { right: 18px; bottom: calc(var(--bnav-h) + 18px); width: 112px; height: 160px; }
+  .guide-bubble-slot { max-width: 320px; right: calc(100% + 10px); bottom: 72px; }
+  .guide[data-anchor$="l"] .guide-bubble-slot { left: calc(100% + 10px); }
+  .guide[data-anchor^="t"] .guide-bubble-slot { top: 50px; }
+  .guide-bubble { font-size: 15px; padding: 12px 14px; }
   .guide-pill { right: 18px; bottom: calc(var(--bnav-h) + 18px); }
 }
 
