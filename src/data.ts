@@ -4,7 +4,7 @@ export const SITE = {
   city: 'Batu, Jawa Timur',
   thisDemo: 'React (Vite + TypeScript) + Motion',
   repo: 'https://github.com/Santrionlinecom/yogik-react-motion',
-  otherDemo: { label: 'Demo Next.js', url: 'https://yogik-next-motion.pages.dev/' },
+  otherDemo: { label: 'Demo Next.js', url: 'https://demo-next.santrionline.com/' },
   otherRepo: 'https://github.com/Santrionlinecom/yogik-next-motion',
   contact: 'https://masyogik.santrionline.com/',
 }

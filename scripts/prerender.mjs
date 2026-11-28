@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const { render } = await import(path.join(root, 'dist-ssr/entry-server.js'))
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
-const BASE = 'https://yogik-react-motion.pages.dev'
+const BASE = 'https://demo-react.santrionline.com'
 
 const routes = [
   { url: '/', out: 'index.html' },

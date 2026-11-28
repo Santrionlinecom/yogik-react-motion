@@ -2,8 +2,8 @@
 
 Demo portofolio **React (Vite + TypeScript)** dengan animasi [Motion](https://motion.dev) (Framer Motion).
 
-- Live: https://yogik-react-motion.pages.dev/
-- Versi Next.js (isi sama, GSAP ScrollTrigger): https://yogik-next-motion.pages.dev/ · [repo](https://github.com/Santrionlinecom/yogik-next-motion)
+- Live: https://demo-react.santrionline.com/
+- Versi Next.js (isi sama, GSAP ScrollTrigger): https://demo-next.santrionline.com/ · [repo](https://github.com/Santrionlinecom/yogik-next-motion)
 
 ## Yang didemokan
 - Scroll reveal per section (`whileInView`), hero dengan elemen beranimasi
