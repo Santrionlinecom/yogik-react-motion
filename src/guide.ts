@@ -65,7 +65,7 @@ export const EVENTS: Record<string, Line> = {
   'pesan-1': { pose: 'kiri', point: true, target: '[data-guide="langkah"]', text: 'Langkah 1 dari 4. Indikator di atas menunjukkan posisi Anda. Pilih kamar dan tanggal dulu.' },
   'pesan-2': { pose: 'pikir', point: true, target: '[data-guide="langkah"]', text: 'Langkah 2: data tamu. Kalau ada yang kurang, fokus pindah ke kolom pertama yang salah dan pesannya dibacakan.' },
   'pesan-3': { pose: 'kaca', text: 'Langkah 3: periksa ringkasan. Harga dihitung ulang dari data kamar, bukan dari isian.' },
-  'pesan-galat': { pose: 'kaget', text: 'Ada isian yang perlu diperbaiki. Saya geser sedikit supaya pesan kesalahannya tidak tertutup.' },
+  'pesan-galat': { pose: 'kaget', text: 'Ada isian yang perlu diperbaiki. Pesannya ada di bawah tiap kolom; kalau saya menghalangi, saya menyingkir dulu.' },
   sukses: { pose: 'sukses', text: 'Alhamdulillah, pesanan demo tercatat! Tidak ada pembayaran sungguhan. Lihat di “Pesanan saya”.' },
   favorit: { pose: 'jempol', text: 'Tersimpan di favorit. Hatinya beranimasi kecil supaya Anda tahu ketukan Anda diterima.' },
   'filter-kosong': { pose: 'pikir', text: 'Tidak ada kamar yang cocok. Tombol “Atur ulang filter” mengembalikan semuanya.' },

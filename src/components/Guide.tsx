@@ -17,7 +17,11 @@ const GUARD =
 // Boleh tertutup figur kecil sesaat, tapi tidak oleh gelembung teks.
 const SOFT = 'h1, h2, label, .price-total, .step-list'
 // Teks pembuka halaman: figur sebaiknya tidak menutupinya bila masih ada pojok lain yang lega.
-const SOFT_FIG = 'h1, .eyebrow, .lede, .lede-sm, .step-list, .detail-head, .crumbs'
+const SOFT_FIG = 'h1, h2, .eyebrow, .lede, .lede-sm, .step-list, .crumbs, .room-meta'
+// Yang sama sekali tidak boleh tertutup figur di pojok atas.
+const HARD_FIG = 'h1, h2, .eyebrow, .step-list, .crumbs'
+// Untuk teks, ukur baris teksnya (bukan kotak blok selebar kontainer) supaya figur boleh berdiri di samping judul pendek.
+const TEXTY = new Set(['H1', 'H2', 'P', 'LABEL'])
 
 type R = { left: number; right: number; top: number; bottom: number }
 const hit = (a: R, b: R, pad = 4) =>
@@ -33,6 +37,12 @@ function visibleRects(sel: string, root: HTMLElement | null) {
     const r = el.getBoundingClientRect()
     if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > vh) return
     if (getComputedStyle(el).visibility === 'hidden') return
+    if (TEXTY.has(el.tagName)) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      for (const lr of Array.from(range.getClientRects())) if (lr.width && lr.height) out.push(lr)
+      return
+    }
     out.push(r)
   })
   return out
@@ -204,7 +214,7 @@ export default function Guide() {
     const fig = figRef.current
     if (!fig) return true
     const fr = fig.getBoundingClientRect()
-    return visibleRects(GUARD, rootRef.current).some((g) => hit(g, fr)) || visibleRects(SOFT_FIG, rootRef.current).some((g) => hit(g, fr, 0))
+    return visibleRects(GUARD, rootRef.current).some((g) => hit(g, fr)) || visibleRects(HARD_FIG, rootRef.current).some((g) => hit(g, fr, 2))
   }, [])
 
   // Cari pojok + posisi gelembung yang tidak menutupi apa pun. Gelembung baru terlihat setelah lolos uji ini.
@@ -289,15 +299,17 @@ export default function Guide() {
       }
       const guards = visibleRects(GUARD, root)
       const soft = visibleRects(SOFT_FIG, root)
+      const hard = visibleRects(HARD_FIG, root)
       const free = (a: Anchor) => !guards.some((g) => hit(g, rect(a)))
       const clean = (a: Anchor) => free(a) && !soft.some((g) => hit(g, rect(a), 0))
+      const okTop = (a: Anchor) => free(a) && !hard.some((g) => hit(g, rect(a), 2))
       const cur = anchorRef.current
       const bn = bubbleRef.current
       const talking = bubbleOn.current && bn
       // Saat bicara, tetap di pojok sekarang selama figur tidak menutupi apa pun (gelembung menentukan pojoknya).
       let next: Anchor | null = clean(cur) && (talking || cur === 'br' || !clean('br')) ? cur : null
       // Bila tak ada pojok yang benar-benar lega, pojok bawah boleh menutupi teks isi sesaat; pojok atas tidak (judul halaman).
-      if (!next) next = ANCHORS.find(clean) ?? (['br', 'bl'] as Anchor[]).find(free) ?? null
+      if (!next) next = ANCHORS.find(clean) ?? (['br', 'bl'] as Anchor[]).find(free) ?? (['tr', 'tl'] as Anchor[]).find(okTop) ?? null
       if (next) {
         setTucked(false)
         if (next !== cur) {

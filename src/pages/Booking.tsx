@@ -187,7 +187,8 @@ export default function Booking() {
                         <RoomArt room={x} scene={x.scenes[0]} label={false} className="pick-art" />
                         <span className="pick-text">
                           <strong>{x.name}</strong>
-                          <small>{x.bed} · maks. {x.capacity} tamu · {rupiah(x.price)}/malam</small>
+                          <small>{x.bed} · maks. {x.capacity} tamu</small>
+                          <small className="pick-price">{rupiah(x.price)}/malam</small>
                         </span>
                       </label>
                     ))}
