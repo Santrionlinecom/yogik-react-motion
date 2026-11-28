@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://demo-react.santrionline.com/sitemap.xml

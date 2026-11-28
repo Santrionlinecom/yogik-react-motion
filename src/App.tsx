@@ -1,27 +1,35 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'motion/react'
-import Header from './components/Header'
+import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
+import { Header, BottomNav } from './components/Nav'
 import Footer from './components/Footer'
-import PageTransition from './components/PageTransition'
+import Guide from './components/Guide'
+import Toasts from './components/Toasts'
+import { PageTransition } from './components/Motion'
 import Home from './pages/Home'
-import Projects from './pages/Projects'
+import Rooms from './pages/Rooms'
+import RoomDetail from './pages/RoomDetail'
+import Booking from './pages/Booking'
+import MyBookings from './pages/MyBookings'
+import Favorites from './pages/Favorites'
+import Process from './pages/Process'
+import NotFound from './pages/NotFound'
+import { metaFor } from './meta'
 
-const TITLES: Record<string, string> = {
-  '/': 'Yogik Pratama Aprilian · Web developer berbantuan AI (demo React)',
-  '/proyek': 'Proyek · Yogik Pratama Aprilian (demo React)',
-}
+// Fitur animasi Motion (termasuk layout) dimuat terpisah setelah HTML tampil.
+const loadFeatures = () => import('./features').then((r) => r.default)
 
 export default function App() {
   const location = useLocation()
 
   useEffect(() => {
-    const path = location.pathname.replace(/\/+$/, '') || '/'
-    document.title = TITLES[path] ?? TITLES['/']
+    const meta = metaFor(location.pathname)
+    document.title = meta.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
   }, [location.pathname])
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">
         <a className="skip" href="#main">Lewati ke konten</a>
         <Header />
@@ -29,12 +37,20 @@ export default function App() {
           <PageTransition key={location.pathname}>
             <Routes location={location}>
               <Route path="/" element={<Home />} />
-              <Route path="/proyek" element={<Projects />} />
-              <Route path="*" element={<Home />} />
+              <Route path="/kamar" element={<Rooms />} />
+              <Route path="/kamar/:slug" element={<RoomDetail />} />
+              <Route path="/pesan" element={<Booking />} />
+              <Route path="/pesanan" element={<MyBookings />} />
+              <Route path="/favorit" element={<Favorites />} />
+              <Route path="/proses" element={<Process />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </PageTransition>
         </AnimatePresence>
         <Footer />
+        <BottomNav />
+        <Toasts />
+        <Guide />
       </MotionConfig>
     </LazyMotion>
   )
