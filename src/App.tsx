@@ -16,7 +16,8 @@ export default function App() {
   const location = useLocation()
 
   useEffect(() => {
-    document.title = TITLES[location.pathname] ?? TITLES['/']
+    const path = location.pathname.replace(/\/+$/, '') || '/'
+    document.title = TITLES[path] ?? TITLES['/']
   }, [location.pathname])
 
   return (

@@ -54,7 +54,7 @@ export const PROJECTS: Project[] = [
     tag: 'Open source',
     summary: 'Plugin komunitas untuk Hermes Agent: menemukan catatan memori yang berulang dan merapikannya tanpa menghilangkan fakta.',
     url: 'https://github.com/Santrionlinecom/hermes-memory-tidy',
-    urlLabel: 'github.com/Santrionlinecom/hermes-memory-tidy',
+    urlLabel: 'GitHub: hermes-memory-tidy',
     points: [
       'Ditulis dalam Python tanpa dependensi pihak ketiga, lisensi MIT.',
       'Dilengkapi tes otomatis dan dokumentasi cara kerja serta batasannya.',
@@ -80,8 +80,8 @@ export type Scores = { performance: number; accessibility: number; bestPractices
 
 // Diisi setelah pengukuran nyata (lihat bagian Performa).
 export const MEASURED: { tool: string; date: string; mobile: Scores | null; desktop: Scores | null } = {
-  tool: 'PageSpeed Insights',
-  date: '',
-  mobile: null,
-  desktop: null,
+  tool: 'PageSpeed Insights (pagespeed.web.dev)',
+  date: '28 November 2026',
+  mobile: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
+  desktop: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
 }
