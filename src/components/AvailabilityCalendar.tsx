@@ -65,7 +65,11 @@ export default function AvailabilityCalendar({ room, checkin, checkout, onChange
           <Icon name="chevL" />
         </button>
         <p className="cal-hint" aria-live="polite">
-          {picking === 'in' || !checkin ? 'Pilih tanggal check-in' : `Check-in ${fmtShort(checkin)} · pilih check-out`}
+          {picking === 'out' && checkin
+            ? `Check-in ${fmtShort(checkin)} · pilih check-out`
+            : checkin && checkout
+              ? `${fmtShort(checkin)} – ${fmtShort(checkout)} · ketuk tanggal untuk mengganti`
+              : 'Pilih tanggal check-in'}
         </p>
         <button type="button" className="cal-nav" aria-label="Bulan berikutnya" disabled={offset >= 4} onClick={() => { setDir(1); setOffset((o) => o + 1) }}>
           <Icon name="chevR" />
