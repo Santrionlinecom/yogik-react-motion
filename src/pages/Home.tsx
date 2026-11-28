@@ -95,8 +95,8 @@ export default function Home() {
           <Reveal>
             <div className="callout">
               <div>
-                <h2 id="next-title">Bandingkan dengan versi Next.js</h2>
-                <p>Isi yang sama, dibangun ulang dengan Next.js App Router dan GSAP ScrollTrigger.</p>
+                <h2 id="next-title">Lihat juga versi Next.js</h2>
+                <p>Versi Next.js berupa situs klien contoh (kedai fiktif di Batu) dengan pemandu tur interaktif, GSAP ScrollTrigger, dan Motion.</p>
               </div>
               <div className="cta-row" style={{ marginTop: 0 }}>
                 <Button href={SITE.otherDemo.url}>Buka demo Next.js <span className="arrow" aria-hidden="true">→</span></Button>
