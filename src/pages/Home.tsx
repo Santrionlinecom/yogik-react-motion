@@ -1,108 +1,150 @@
-import type React from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import Button from '../components/Button'
-import HeroArt from '../components/HeroArt'
-import Reveal from '../components/Reveal'
-import ScoreBoard from '../components/ScoreBoard'
-import { PROJECTS, SITE } from '../data'
+import { useScroll, useTransform } from 'motion/react'
+import * as m from 'motion/react-m'
+import { ROOMS } from '../data'
+import SearchBar from '../components/SearchBar'
+import RoomCard from '../components/RoomCard'
+import { Reveal } from '../components/Motion'
+import Icon, { type IconName } from '../components/Icon'
+
+const FEATURES: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'pool', title: 'Kolam air hangat', text: 'Buka pukul 06.00–21.00. Cocok setelah seharian di udara dingin Batu.' },
+  { icon: 'cup', title: 'Sarapan lokal', text: 'Nasi pecel, roti bakar, dan jus apel dari kebun belakang (di kamar tertentu).' },
+  { icon: 'flame', title: 'Pemanas ruangan', text: 'Semua kamar punya pemanas, karena malam di lereng bisa turun ke 16 °C.' },
+  { icon: 'wifi', title: 'Wi-Fi di semua kamar', text: 'Cukup untuk rapat video. Meja kerja ada di beberapa tipe kamar.' },
+]
+
+function HeroScene() {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const far = useTransform(scrollYProgress, [0, 1], [0, 30])
+  const near = useTransform(scrollYProgress, [0, 1], [0, 70])
+  const sun = useTransform(scrollYProgress, [0, 1], [0, 50])
+  return (
+    <div className="hero-scene" ref={ref} aria-hidden="true">
+      <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d9efe9" />
+            <stop offset="1" stopColor="#f6f3ea" />
+          </linearGradient>
+        </defs>
+        <rect width="600" height="300" fill="url(#sky)" />
+        <m.g style={{ y: sun }}>
+          <circle cx="455" cy="92" r="34" fill="#f4cf86" />
+        </m.g>
+        <m.g style={{ y: far }}>
+          <path d="M0 210 L90 120 L150 165 L250 70 L350 170 L430 110 L520 170 L600 130 L600 300 L0 300Z" fill="#a9cbc3" />
+        </m.g>
+        <m.g style={{ y: near }}>
+          <path d="M0 240 L80 190 L170 232 L270 160 L380 236 L470 196 L600 236 L600 300 L0 300Z" fill="#5f9c8f" />
+          <path d="M0 270 C120 246 230 280 340 258 C440 240 520 266 600 254 L600 300 L0 300Z" fill="#0d6b5e" />
+          <g fill="#0a574c">
+            {[60, 96, 520, 556].map((x) => (
+              <path key={x} d={`M${x} 262 l12 -34 l12 34z`} />
+            ))}
+          </g>
+          <g transform="translate(170 226)">
+            <rect x="-38" y="0" width="76" height="40" fill="#fff" />
+            <path d="M-46 2 L0 -26 L46 2Z" fill="#a4462a" />
+            <rect x="-26" y="12" width="14" height="12" fill="#f4cf86" />
+            <rect x="12" y="12" width="14" height="12" fill="#f4cf86" />
+            <rect x="-6" y="18" width="12" height="22" fill="#0d6b5e" />
+          </g>
+        </m.g>
+        <path d="M0 150 C120 136 220 160 330 146 C430 132 520 150 600 140" stroke="#fff" strokeOpacity=".7" strokeWidth="14" fill="none" strokeLinecap="round" />
+      </svg>
+      <span className="art-tag">ilustrasi</span>
+    </div>
+  )
+}
 
 export default function Home() {
+  const featured = [ROOMS[2], ROOMS[3], ROOMS[5]]
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <p className="eyebrow">Hotel fiktif · aplikasi demo</p>
+            <h1>Menginap di antara kabut dan kebun apel</h1>
+            <p className="lede">Pilih tanggal, bandingkan kamar, lalu coba alur pemesanan sampai selesai. Semuanya berjalan di peramban Anda, tanpa pembayaran sungguhan.</p>
+            <SearchBar />
+            <ul className="trust" aria-label="Catatan demo">
+              <li><Icon name="info" size={16} /> Harga & ketersediaan contoh</li>
+              <li><Icon name="check" size={16} /> Data tidak keluar dari perangkat</li>
+            </ul>
+          </div>
+          <HeroScene />
+        </div>
+      </section>
+
+      <section className="section" data-guide="kamar" aria-labelledby="kamar-unggulan">
         <div className="wrap">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Kamar pilihan</p>
+              <h2 id="kamar-unggulan">Tiga kamar yang paling sering dicoba</h2>
+            </div>
+            <Link className="btn btn-ghost" to="/kamar">Semua kamar <Icon name="arrowR" size={18} /></Link>
+          </div>
+          <ul className="room-grid">
+            {featured.map((r, i) => (
+              <Reveal as="li" key={r.slug} delay={i * 0.08}>
+                <RoomCard room={r} />
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section section-tint" data-guide="fasilitas" aria-labelledby="fasilitas">
+        <div className="wrap">
+          <p className="eyebrow">Fasilitas</p>
+          <h2 id="fasilitas">Yang ada di Embun Arga</h2>
+          <ul className="feat-grid">
+            {FEATURES.map((f, i) => (
+              <Reveal as="li" key={f.title} delay={i * 0.06} className="feat">
+                <span className="feat-icon"><Icon name={f.icon} size={22} /></span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="cara-pesan">
+        <div className="wrap">
+          <p className="eyebrow">Alur demo</p>
+          <h2 id="cara-pesan">Empat langkah, bisa dicoba sekarang</h2>
+          <ol className="steps-row">
+            {['Pilih tanggal dan jumlah tamu', 'Bandingkan kamar dengan filter', 'Isi data tamu (contoh saja)', 'Konfirmasi demo dan lihat di Pesanan saya'].map((t, i) => (
+              <Reveal as="li" key={t} delay={i * 0.06}>
+                <span className="step-num">{i + 1}</span>
+                <p>{t}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section section-tint" data-guide="lokasi" aria-labelledby="lokasi">
+        <div className="wrap loc-grid">
           <div>
-            <p className="eyebrow rise"><span className="dot" aria-hidden="true" />{SITE.city}</p>
-            <h1 id="hero-title" className="rise" style={{ '--d': '.08s' } as React.CSSProperties}>
-              {SITE.name}
-              <span className="soft">{SITE.role}</span>
-            </h1>
-            <p className="lead rise" style={{ '--d': '.16s' } as React.CSSProperties}>
-              Saya membangun situs dan aplikasi web dengan bantuan AI (Claude Code / Codex), lalu meninjau kodenya, mengujinya di HP, dan mengukur kecepatannya sebelum rilis.
-            </p>
-            <div className="cta-row rise" style={{ '--d': '.24s' } as React.CSSProperties}>
-              <Button to="/proyek">Lihat proyek <span className="arrow" aria-hidden="true">→</span></Button>
-              <Button href={SITE.otherDemo.url} variant="ghost">{SITE.otherDemo.label}</Button>
-            </div>
+            <p className="eyebrow">Lokasi (fiktif)</p>
+            <h2 id="lokasi">Lereng barat Batu, 20 menit dari alun-alun</h2>
+            <p>Alamat contoh: Jl. Embun Pagi No. 7, Batu, Jawa Timur. Alamat ini tidak ada; hotel ini hanya isi demo untuk menunjukkan alur aplikasi pemesanan.</p>
+            <ul className="plain-list">
+              <li><Icon name="pin" size={18} /> Check-in 14.00 · check-out 12.00</li>
+              <li><Icon name="info" size={18} /> Harga sudah per kamar per malam, belum termasuk pajak contoh 10%</li>
+            </ul>
           </div>
-          <HeroArt />
-        </div>
-      </section>
-
-      <section className="section alt" aria-labelledby="work-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <p className="kicker">Karya nyata</p>
-            <h2 id="work-title">Yang sudah saya kerjakan</h2>
-            <p>Semua tautan di bawah bisa dibuka langsung. Tidak ada klien atau testimoni karangan.</p>
-          </Reveal>
-          <div className="cards">
-            {PROJECTS.map((p, i) => (
-              <Reveal key={p.slug} delay={(i % 2) * 0.08}>
-                <article className="card">
-                  <span className="tag">{p.tag}</span>
-                  <h3>{p.title}</h3>
-                  <p>{p.summary}</p>
-                  {p.url ? (
-                    <a className="more" href={p.url}>{p.urlLabel} <span aria-hidden="true">↗</span></a>
-                  ) : (
-                    <Link className="more" to="/proyek">Detail <span aria-hidden="true">→</span></Link>
-                  )}
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="how-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <p className="kicker">Cara kerja</p>
-            <h2 id="how-title">AI menulis draf, saya yang bertanggung jawab</h2>
-          </Reveal>
-          <div className="steps">
-            {[
-              ['Brief jelas', 'Tujuan halaman, isi, dan batasan ditulis dulu sebelum kode dibuat.'],
-              ['Bangun dengan AI', 'Claude Code / Codex menyusun komponen; saya membaca dan merapikan hasilnya.'],
-              ['Uji dan ukur', 'Dicek di lebar HP 390 px, keyboard, gerak dikurangi, lalu diukur dengan Lighthouse.'],
-            ].map(([t, d], i) => (
-              <Reveal key={t} delay={i * 0.1}>
-                <div className="step">
-                  <b>{i + 1}</b>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section alt" aria-labelledby="perf-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <p className="kicker">Performa</p>
-            <h2 id="perf-title">Skor Lighthouse demo ini</h2>
-            <p>Font sistem, tanpa gambar berat, animasi hanya memakai transform dan opacity.</p>
-          </Reveal>
-          <Reveal><ScoreBoard /></Reveal>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="next-title">
-        <div className="wrap">
-          <Reveal>
-            <div className="callout">
-              <div>
-                <h2 id="next-title">Lihat juga versi Next.js</h2>
-                <p>Versi Next.js berupa situs klien contoh (kedai fiktif di Batu) dengan pemandu tur interaktif, GSAP ScrollTrigger, dan Motion.</p>
-              </div>
-              <div className="cta-row" style={{ marginTop: 0 }}>
-                <Button href={SITE.otherDemo.url}>Buka demo Next.js <span className="arrow" aria-hidden="true">→</span></Button>
-                <Button href={SITE.repo} variant="ghost">Kode React</Button>
-              </div>
-            </div>
+          <Reveal className="cta-card">
+            <h3>Siap mencoba alurnya?</h3>
+            <p>Pilih satu kamar, isi data contoh, lalu tekan “Konfirmasi demo”. Pemandu akan menjelaskan tiap langkah.</p>
+            <Link className="btn btn-primary" to="/kamar" data-cta>Lihat semua kamar</Link>
           </Reveal>
         </div>
       </section>
