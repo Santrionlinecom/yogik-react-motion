@@ -1,24 +1,29 @@
-# yogik-react-motion
+# yogik-react-motion — Embun Arga (hotel fiktif)
 
-Demo portofolio **React (Vite + TypeScript)** dengan animasi [Motion](https://motion.dev) (Framer Motion).
+Demo **aplikasi pemesanan hotel fiktif** dengan React 19 + Vite + TypeScript + [Motion](https://motion.dev), oleh Yogik Pratama Aprilian.
+Semua berjalan di peramban: tidak ada server, tidak ada pembayaran, data (favorit & pesanan demo) hanya di localStorage.
 
 - Live: https://demo-react.santrionline.com/
-- Versi Next.js (isi sama, GSAP ScrollTrigger): https://demo-next.santrionline.com/ · [repo](https://github.com/Santrionlinecom/yogik-next-motion)
+- Demo Next.js (situs kedai fiktif Lereng Merah): https://demo-next.santrionline.com/
 
-## Yang didemokan
-- Scroll reveal per section (`whileInView`), hero dengan elemen beranimasi
-- Transisi halaman antar rute (`react-router` + `AnimatePresence`)
-- Menu hamburger seluler dengan animasi buka/tutup, tombol dengan efek hover/tekan
-- Hanya `transform` dan `opacity` yang dianimasikan
-- `prefers-reduced-motion` dihormati (`MotionConfig reducedMotion="user"` + CSS)
-- Rute di-*prerender* ke HTML statis (`scripts/prerender.mjs`) lalu di-hydrate, agar tampilan pertama tidak menunggu JS
-- Font sistem (tanpa Google Fonts), `LazyMotion` untuk bundle lebih kecil
+## Fitur
+- Pencarian tanggal check-in/out + penghitung tamu/kamar dengan validasi
+- Daftar kamar: filter harga, ranjang, fasilitas, "hanya yang tersedia", urutan; animasi layout (`layout` + `AnimatePresence`)
+- Detail kamar: galeri geser (scroll-snap, tombol, keyboard), fasilitas, kalender ketersediaan contoh (rentang ditolak bila melewati malam terisi)
+- Pemesanan 4 langkah dengan indikator, validasi + fokus ke galat pertama, harga Rupiah (malam × tarif × kamar + pajak contoh 10%)
+- Pesanan saya & favorit (localStorage), toast, transisi halaman, nav bawah beranimasi di HP
+- **Pemandu "Mode tur developer"**: karakter ilustrasi Yogik menyapa, menjelaskan per bagian/langkah, menunjuk elemen,
+  merayakan pesanan; mengukur posisi tombol/kolom/galat lalu pindah pojok atau menyingkir; bisa disembunyikan (pil "Tur"), `aria-live`
+- Ilustrasi kamar digambar dengan SVG (bukan foto stok); nilai bintang diberi label "contoh"
+- `prefers-reduced-motion` dihormati; semua rute diprerender ke HTML (`scripts/prerender.mjs`), 404 asli untuk rute tak dikenal
 
 ## Jalankan
 ```bash
 npm install
-npm run dev      # pengembangan
-npm run build    # dist/ (build klien + SSR prerender)
+npm run dev
+npm run build    # tsc + vite build + SSR prerender ke dist/
 ```
 
-Dibangun dengan bantuan AI (Claude Code / Codex), ditinjau dan diuji oleh Yogik Pratama Aprilian.
+## QA
+`scripts/qa.py <BASE>` (Playwright): semua rute di 1366 & 390 px, gerak normal & dikurangi — galat konsol, geser ke samping,
+pemandu vs kontrol saat digulir, alur pesan end-to-end, filter, status 404.

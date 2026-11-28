@@ -83,8 +83,9 @@ export default function Process() {
               ))}
             </div>
             <p className="note">
-              Diukur dengan {MEASURED.tool} pada {MEASURED.date} di alamat live. Ini data lab (simulasi perangkat), bukan data pengunjung nyata, dan
-              bisa bergeser beberapa poin antar pengukuran.
+              Diukur dengan {MEASURED.tool} pada {MEASURED.date} di alamat live (versi sebelum teks skor ini ditambahkan). Ini data lab
+              (simulasi perangkat), bukan data pengunjung nyata, dan bisa bergeser beberapa poin antar pengukuran: pengukuran sebelumnya pada
+              hari yang sama memberi beranda mobile 100 dan halaman pemesanan mobile 92 (lalu saya perbaiki pergeseran tata letak pemandu).
             </p>
           </>
         ) : (

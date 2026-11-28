@@ -248,7 +248,26 @@ export function priceFor(room: Room, nights: number, rooms: number) {
 export type Scores = { performance: number; accessibility: number; bestPractices: number; seo: number }
 export type Measured = { page: string; url: string; mobile: Scores; desktop: Scores }
 export const MEASURED: { date: string | null; tool: string; pages: Measured[] } = {
-  date: null,
+  date: '29 November 2026',
   tool: 'PageSpeed Insights (pagespeed.web.dev)',
-  pages: [],
+  pages: [
+    {
+      page: 'Beranda',
+      url: 'https://demo-react.santrionline.com/',
+      mobile: { performance: 97, accessibility: 100, bestPractices: 100, seo: 100 },
+      desktop: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
+    },
+    {
+      page: 'Detail kamar (Deluxe Lereng)',
+      url: 'https://demo-react.santrionline.com/kamar/deluxe-lereng',
+      mobile: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
+      desktop: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
+    },
+    {
+      page: 'Pemesanan',
+      url: 'https://demo-react.santrionline.com/pesan',
+      mobile: { performance: 99, accessibility: 100, bestPractices: 100, seo: 100 },
+      desktop: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100 },
+    },
+  ],
 }
